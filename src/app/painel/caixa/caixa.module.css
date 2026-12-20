@@ -1,0 +1,8 @@
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; align-items: start; }
+.reader { width: 100%; aspect-ratio: 1; max-height: 420px; border-radius: 12px; overflow: hidden; background: #0b0c0e; margin-bottom: 14px; }
+.reader video { object-fit: cover; }
+.manual { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.customer { display: grid; gap: 14px; }
+.count { display: flex; align-items: baseline; gap: 10px; }
+.count b { font-size: clamp(56px, 10vw, 84px); font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; color: var(--acc-ink); }
+.count span { color: var(--mute); }

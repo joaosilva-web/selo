@@ -1,0 +1,14 @@
+.page { min-height: 100dvh; background: linear-gradient(var(--brand) 0 300px, var(--bg) 300px); }
+.head { color: #fff; text-align: center; padding: 40px 20px 72px; display: grid; gap: 6px; justify-items: center; }
+.kicker { margin: 0; opacity: .85; }
+.title { margin: 0; font-size: clamp(34px, 8vw, 48px); }
+.lead { margin: 0; max-width: 34ch; opacity: .92; }
+.body { width: min(100% - 32px, 460px); margin: -48px auto 0; display: grid; gap: 16px; padding-bottom: 40px; }
+.pass { background: var(--brand); color: #fff; border-radius: 20px; padding: 20px; display: grid; gap: 18px; box-shadow: 0 24px 48px -28px #0009; }
+.passTop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.passTop b { font-size: 21px; font-weight: 600; }
+.qr { width: 180px; justify-self: center; background: #fff; border-radius: 12px; padding: 10px; }
+.qr svg { display: block; width: 100%; height: auto; }
+.code { text-align: center; font-family: var(--font-geist-mono), monospace; letter-spacing: .08em; margin: -8px 0 0; }
+.wallet { display: grid; gap: 10px; }
+.wallet a { background: #000; color: #fff; border-color: #000; }
