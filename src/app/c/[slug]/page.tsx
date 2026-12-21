@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { and, eq } from "drizzle-orm";
 import { db, customers, merchants } from "@/db";
 import { customerCookie } from "@/lib/customer-cookie";
+import { BrandHeader, BrandPage, StoreInfo } from "@/components/BrandPage";
 import { JoinForm } from "./JoinForm";
 import styles from "./cliente.module.css";
 
@@ -22,16 +23,8 @@ async function Join({ params }: { params: Promise<{ slug: string }> }) {
     : [];
 
   return (
-    <main className={styles.page} style={{ "--brand": m.color } as React.CSSProperties}>
-      <header className={styles.head}>
-        {m.logoUrl && <img src={m.logoUrl} alt="" className={styles.logo} />}
-        <p className={styles.kicker}>Cartão fidelidade</p>
-        <h1 className={styles.title}>{m.name}</h1>
-        <p className={styles.lead}>
-          Ganhe {m.rewardText.toLowerCase()} a cada {m.stampsRequired} selos. O cartão fica na carteira do seu celular,
-          sem app.
-        </p>
-      </header>
+    <BrandPage m={m}>
+      <BrandHeader m={m} kicker="Cartão fidelidade" />
       <section className={styles.body}>
         {existing ? (
           <div className="card" style={{ display: "grid", gap: 14 }}>
@@ -42,12 +35,13 @@ async function Join({ params }: { params: Promise<{ slug: string }> }) {
         ) : (
           <div className="card">
             <h2>Crie seu cartão</h2>
-            <JoinForm slug={m.slug} />
+            <JoinForm slug={m.slug} requirePhone={m.requirePhone} />
           </div>
         )}
+        <StoreInfo m={m} />
         <p className="mute small" style={{ textAlign: "center" }}>Cartão digital por Selo</p>
       </section>
-    </main>
+    </BrandPage>
   );
 }
 

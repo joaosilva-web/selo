@@ -6,20 +6,10 @@ import { appleAssets } from "./apple-assets";
 import { appUrl, pem } from "./env";
 import { shortCode } from "./google-wallet";
 import { appleImagesFromLogo } from "./logo";
+import { formatPhone, instagramUrl, rgbString, textOn } from "./brand";
 
 // Docs: https://developer.apple.com/documentation/walletpasses
 
-function rgb(hex: string) {
-  const h = hex.replace("#", "");
-  const n = parseInt(h.length === 3 ? h.split("").map((x) => x + x).join("") : h, 16);
-  return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
-}
-
-function textColor(hex: string) {
-  const n = parseInt(hex.replace("#", "").padEnd(6, "0").slice(0, 6), 16);
-  const lum = 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
-  return lum > 160 ? "rgb(17, 18, 20)" : "rgb(255, 255, 255)";
-}
 
 export async function buildPass(c: Customer, m: Merchant, locs: Location[]) {
   let buffers: Record<string, Buffer> = Object.fromEntries(
@@ -33,7 +23,7 @@ export async function buildPass(c: Customer, m: Merchant, locs: Location[]) {
     }
   }
   const base = appUrl();
-  const fg = textColor(m.color);
+  const fg = rgbString(textOn(m.color, m.textColor));
 
   const pass = new PKPass(
     buffers,
@@ -51,7 +41,7 @@ export async function buildPass(c: Customer, m: Merchant, locs: Location[]) {
       organizationName: m.name,
       description: `Cartão fidelidade ${m.name}`,
       logoText: m.name,
-      backgroundColor: rgb(m.color),
+      backgroundColor: rgbString(m.color),
       foregroundColor: fg,
       labelColor: fg,
       // A Apple só aceita web service em HTTPS.
@@ -75,6 +65,16 @@ export async function buildPass(c: Customer, m: Merchant, locs: Location[]) {
     label: "Como funciona",
     value: `A cada ${m.stampsRequired} selos você ganha: ${m.rewardText}. Mostre este cartão no caixa.`,
   });
+  if (m.rules) pass.backFields.push({ key: "regras", label: "Regras do programa", value: m.rules });
+  if (m.instagram) {
+    pass.backFields.push({ key: "instagram", label: "Instagram", value: `@${m.instagram}`, attributedValue: `<a href="${instagramUrl(m.instagram)}">@${m.instagram}</a>` });
+  }
+  if (m.whatsapp) {
+    pass.backFields.push({ key: "whatsapp", label: "WhatsApp", value: formatPhone(m.whatsapp), dataDetectorTypes: ["PKDataDetectorTypePhoneNumber"] });
+  }
+  if (m.address) {
+    pass.backFields.push({ key: "endereco", label: "Endereço", value: m.address, dataDetectorTypes: ["PKDataDetectorTypeAddress"] });
+  }
   pass.setBarcodes({
     message: c.id,
     format: "PKBarcodeFormatQR",

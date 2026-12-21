@@ -3,6 +3,7 @@ import { JWT } from "google-auth-library";
 import { SignJWT, importPKCS8 } from "jose";
 import type { Customer, Location, Merchant } from "@/db";
 import { appUrl, pem } from "./env";
+import { instagramUrl, mapsUrl, whatsappUrl } from "./brand";
 
 // Docs: https://developers.google.com/wallet/retail/loyalty-cards
 const BASE = "https://walletobjects.googleapis.com/walletobjects/v1";
@@ -59,7 +60,20 @@ function classBody(m: Merchant, locs: Location[]) {
       latitude: l.latitude,
       longitude: l.longitude,
     })),
+    textModulesData: m.rules ? [{ id: "regras", header: "Regras do programa", body: m.rules.slice(0, 1000) }] : [],
+    linksModuleData: { uris: storeLinks(m) },
   };
+}
+
+function storeLinks(m: Merchant) {
+  const links = [
+    [instagramUrl(m.instagram), `Instagram @${m.instagram}`, "instagram"],
+    [whatsappUrl(m.whatsapp), "WhatsApp", "whatsapp"],
+    [mapsUrl(m.address), m.address ?? "", "endereco"],
+  ] as const;
+  return links
+    .filter(([uri]) => uri)
+    .map(([uri, description, id]) => ({ uri: uri!, description, id }));
 }
 
 function points(c: Customer, m: Merchant) {

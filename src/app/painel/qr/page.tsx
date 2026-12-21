@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import QRCode from "qrcode";
 import { requireMerchant } from "@/lib/session";
 import { appUrl } from "@/lib/env";
+import { textOn } from "@/lib/brand";
 import { PrintButton } from "./PrintButton";
 import styles from "./qr.module.css";
 
@@ -17,7 +18,7 @@ async function Poster() {
         <h1 style={{ margin: 0 }}>Cartaz para o balcão</h1>
         <PrintButton />
       </div>
-      <div className={styles.poster} style={{ background: m.color }}>
+      <div className={styles.poster} style={{ background: m.color, color: textOn(m.color, m.textColor) }}>
         {m.logoUrl && <img src={m.logoUrl} alt="" className={styles.logo} />}
         <p className={styles.kicker}>Cartão fidelidade</p>
         <h2 className={styles.title}>{m.name}</h2>

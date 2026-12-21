@@ -1,4 +1,37 @@
-.logoRow { display: grid; gap: 16px; }
-.logoBox { width: 120px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; overflow: hidden; color: #fff; font-size: 14px; border: 1px solid var(--line); }
-.logoBox img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
-.logoSide { display: grid; gap: 12px; }
+/* Editor da página do cliente */
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: clamp(20px, 4vw, 40px); align-items: start; }
+@media (max-width: 960px) { .editor { grid-template-columns: minmax(0, 1fr); } }
+.editorMain { display: grid; gap: 22px; }
+
+.group { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; }
+.group legend { font-weight: 600; font-size: 15px; padding: 0 0 4px; }
+.group textarea { resize: vertical; min-height: 88px; line-height: 1.45; }
+
+.choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px; }
+.choice label { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font-weight: 400; }
+.choice label.on { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+.choice input { position: absolute; opacity: 0; pointer-events: none; }
+.choice label:has(input:focus-visible) { outline: 2px solid var(--acc); outline-offset: 2px; }
+.choice b { font-weight: 500; }
+.choice span { font-size: 13px; color: var(--mute); }
+
+.saveBar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; position: sticky; bottom: 0; background: var(--card); padding: 12px 0 4px; border-top: 1px solid var(--line); }
+
+/* Upload de imagem */
+.imageForm { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 520px) { .imageForm { grid-template-columns: minmax(0, 1fr); } }
+.imageSide { display: grid; gap: 10px; }
+.thumbLogo, .thumbCover { display: grid; place-items: center; overflow: hidden; background: var(--bg); border: 1px solid var(--line); color: var(--mute); font-size: 13px; }
+.thumbLogo { width: 120px; aspect-ratio: 1; border-radius: 50%; }
+.thumbCover { width: 120px; aspect-ratio: 16 / 9; border-radius: 10px; }
+.thumbLogo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.thumbCover img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Prévia no celular */
+.previewCol { position: sticky; top: 76px; }
+@media (max-width: 960px) { .previewCol { position: static; justify-self: center; } }
+.phone { width: 320px; max-width: 100%; height: 640px; border-radius: 38px; background: #0b0c0e; padding: 10px; box-shadow: 0 30px 60px -30px #0008; }
+.phoneScreen { height: 100%; border-radius: 30px; overflow: auto; background: var(--bg); scrollbar-width: none; }
+.phoneScreen::-webkit-scrollbar { display: none; }
+.previewBody { width: calc(100% - 24px); margin: -48px auto 0; display: grid; gap: 12px; padding-bottom: 24px; position: relative; z-index: 2; }
+.fakeInput { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--mute); font-size: 14px; background: var(--bg); }

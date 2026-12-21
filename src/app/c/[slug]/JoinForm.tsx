@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { joinProgram, type JoinState } from "@/app/actions/cliente";
 
-export function JoinForm({ slug }: { slug: string }) {
+export function JoinForm({ slug, requirePhone }: { slug: string; requirePhone: boolean }) {
   const [state, action, pending] = useActionState<JoinState, FormData>(joinProgram, undefined);
   return (
     <form action={action} className="stack">
@@ -13,12 +13,21 @@ export function JoinForm({ slug }: { slug: string }) {
         <input name="name" id="name" required maxLength={60} autoComplete="given-name" />
       </label>
       <label>
-        Celular (opcional)
-        <input name="phone" id="phone" type="tel" maxLength={20} autoComplete="tel" placeholder="(44) 90000-0000" />
+        {requirePhone ? "Celular" : "Celular (opcional)"}
+        <input
+          name="phone"
+          id="phone"
+          type="tel"
+          inputMode="tel"
+          maxLength={20}
+          autoComplete="tel"
+          placeholder="(44) 90000-0000"
+          required={requirePhone}
+        />
       </label>
       <label className="check">
         <input type="checkbox" name="consent" id="consent" required />
-        <span>Aceito que a loja guarde meu nome e meus selos para o programa de fidelidade.</span>
+        <span>Aceito que a loja guarde meu nome{requirePhone ? ", meu celular" : ""} e meus selos para o programa de fidelidade.</span>
       </label>
       {state?.error && <p className="alert err" role="alert">{state.error}</p>}
       <button className="btn acc big block" disabled={pending}>

@@ -6,6 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { db, customers, merchants } from "@/db";
 import { appleEnabled, googleEnabled } from "@/lib/env";
 import { shortCode } from "@/lib/google-wallet";
+import { BrandHeader, BrandPage, StoreInfo } from "@/components/BrandPage";
 import styles from "../../cliente.module.css";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -34,19 +35,15 @@ async function Card({ params }: { params: Promise<{ slug: string; id: string }> 
   const buttons = ios ? [apple, google] : [google, apple];
 
   return (
-    <main className={styles.page} style={{ "--brand": m.color } as React.CSSProperties}>
-      <header className={styles.head}>
-        {m.logoUrl && <img src={m.logoUrl} alt="" className={styles.logo} />}
-        <p className={styles.kicker}>Seu cartão fidelidade</p>
-        <h1 className={styles.title}>{m.name}</h1>
-      </header>
+    <BrandPage m={m}>
+      <BrandHeader m={m} kicker="Seu cartão fidelidade" compact />
       <section className={styles.body}>
         <div className={styles.pass}>
           <div className={styles.passTop}>
             <b>{c.name}</b>
             <span>Selos {c.stamps}/{m.stampsRequired}</span>
           </div>
-          <div className="stamps" style={{ color: "#fff" }}>
+          <div className="stamps">
             {Array.from({ length: m.stampsRequired }, (_, i) => (
               <span key={i} className={`stamp ${i < c.stamps ? "on" : ""}`} />
             ))}
@@ -65,11 +62,12 @@ async function Card({ params }: { params: Promise<{ slug: string; id: string }> 
             <p className="mute" style={{ margin: 0 }}>Mostre este QR no caixa. Guarde o link desta página para voltar ao cartão.</p>
           )}
         </div>
-        <p className="mute small" style={{ textAlign: "center" }}>
+        <p className="mute small" style={{ textAlign: "center", margin: 0 }}>
           A cada {m.stampsRequired} selos: {m.rewardText}
         </p>
+        <StoreInfo m={m} />
       </section>
-    </main>
+    </BrandPage>
   );
 }
 

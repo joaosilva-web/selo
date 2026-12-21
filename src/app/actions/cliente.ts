@@ -25,12 +25,16 @@ export async function joinProgram(_: JoinState, formData: FormData): Promise<Joi
   const [m] = await db().select().from(merchants).where(eq(merchants.slug, slug));
   if (!m) return { error: "Loja não encontrada" };
 
+  const digits = (phone ?? "").replace(/\D/g, "");
+  if (digits && (digits.length < 10 || digits.length > 13)) return { error: "Confira o número do celular, com DDD" };
+  if (m.requirePhone && !digits) return { error: "Informe seu celular com DDD" };
+
   const [c] = await db()
     .insert(customers)
     .values({
       merchantId: m.id,
       name,
-      phone: phone || null,
+      phone: digits || null,
       authToken: randomBytes(24).toString("hex"),
     })
     .returning({ id: customers.id });

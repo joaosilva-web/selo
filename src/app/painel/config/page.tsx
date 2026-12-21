@@ -6,12 +6,13 @@ import { requireMerchant } from "@/lib/session";
 import { appleEnabled, googleEnabled } from "@/lib/env";
 import { addLocation, deleteLocation, saveSettings } from "@/app/actions/painel";
 import { LocateButton } from "./LocateButton";
-import { LogoForm } from "./LogoForm";
+import { PageEditor } from "./PageEditor";
+import { toBrand } from "@/components/BrandPage";
 import { blobEnabled } from "@/lib/logo";
 
 export const metadata = { title: "Configurações" };
 
-type SP = Promise<{ novo?: string; salvo?: string; erro?: string; unidade?: string; logo?: string }>;
+type SP = Promise<{ novo?: string; salvo?: string; erro?: string; unidade?: string; logo?: string; capa?: string }>;
 
 const errors: Record<string, string> = {
   dados: "Confira os campos: a meta de selos fica entre 2 e 50.",
@@ -34,6 +35,7 @@ async function Config({ searchParams }: { searchParams: SP }) {
       )}
       {sp.salvo && <p className="alert ok">Alterações salvas.</p>}
       {sp.logo && <p className="alert ok">Logo removida.</p>}
+      {sp.capa && <p className="alert ok">Capa removida.</p>}
       {sp.unidade && <p className="alert ok">Unidade {sp.unidade === "removida" ? "removida" : "adicionada"}.</p>}
       {sp.erro && <p className="alert err">{errors[sp.erro] ?? "Algo deu errado."}</p>}
 
@@ -61,8 +63,6 @@ async function Config({ searchParams }: { searchParams: SP }) {
           <button className="btn acc">Salvar</button>
         </form>
 
-        <LogoForm current={m.logoUrl} color={m.color} enabled={blobEnabled()} />
-
         <div className="card">
           <h3>Carteiras</h3>
           <ul style={{ paddingLeft: 18, margin: "0 0 12px" }}>
@@ -75,10 +75,13 @@ async function Config({ searchParams }: { searchParams: SP }) {
           </p>
           <h3 style={{ marginTop: 20 }}>Link do cliente</h3>
           <p className="mute small">
-            <code>/c/{m.slug}</code> · <Link href="/painel/qr">imprimir cartaz com QR</Link>
+            <code>/c/{m.slug}</code> · <a href={`/c/${m.slug}`} target="_blank" rel="noreferrer">abrir</a> ·{" "}
+            <Link href="/painel/qr">imprimir cartaz com QR</Link>
           </p>
         </div>
       </div>
+
+      <PageEditor brand={toBrand(m)} requirePhone={m.requirePhone} enabled={blobEnabled()} />
 
       <section id="unidades" className="card">
         <h3>Unidades e aviso de proximidade</h3>

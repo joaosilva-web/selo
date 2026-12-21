@@ -35,6 +35,23 @@ export async function storeLogo(file: File, merchantId: string) {
   return blob.url;
 }
 
+// Capa da página do cliente: 1600×900, cortada ao centro, em WebP.
+export async function storeCover(file: File, merchantId: string) {
+  const input = Buffer.from(await file.arrayBuffer());
+  const webp = await sharp(input, { limitInputPixels: 40_000_000 })
+    .rotate()
+    .resize(1600, 900, { fit: "cover", position: "attention" })
+    .webp({ quality: 80 })
+    .toBuffer();
+  const blob = await put(`covers/${merchantId}.webp`, webp, {
+    access: "public",
+    addRandomSuffix: true,
+    contentType: "image/webp",
+    abortSignal: AbortSignal.timeout(20_000),
+  });
+  return blob.url;
+}
+
 export async function deleteStoredLogo(url: string | null) {
   if (!url || !url.includes(".blob.vercel-storage.com")) return;
   try {

@@ -21,6 +21,17 @@ export const merchants = pgTable("merchants", {
   logoUrl: text("logo_url"),
   stampsRequired: integer("stamps_required").notNull().default(10),
   rewardText: text("reward_text").notNull().default("Um item grátis"),
+  // Página que o cliente abre pelo QR
+  pageTitle: text("page_title"),
+  pageDescription: text("page_description"),
+  coverUrl: text("cover_url"),
+  rules: text("rules"),
+  instagram: text("instagram"),
+  whatsapp: text("whatsapp"),
+  address: text("address"),
+  textColor: text("text_color", { enum: ["auto", "light", "dark"] }).notNull().default("auto"),
+  logoStyle: text("logo_style", { enum: ["circle", "plain", "large"] }).notNull().default("circle"),
+  requirePhone: boolean("require_phone").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

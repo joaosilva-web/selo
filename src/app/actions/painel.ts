@@ -8,7 +8,7 @@ import { z } from "zod";
 import { db, customers, events, locations, merchants } from "@/db";
 import { requireMerchant } from "@/lib/session";
 import { syncCustomer, syncMerchant } from "@/lib/wallet";
-import { blobEnabled, deleteStoredLogo, storeLogo, validateLogo } from "@/lib/logo";
+import { blobEnabled, deleteStoredLogo, storeCover, storeLogo, validateLogo } from "@/lib/logo";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -152,6 +152,67 @@ export async function removeLogo() {
   });
   revalidatePath("/painel", "layout");
   redirect("/painel/config?logo=removida");
+}
+
+export async function uploadCover(_: LogoState, formData: FormData): Promise<LogoState> {
+  const m = await requireMerchant();
+  if (!blobEnabled()) return { error: "O armazenamento de imagens não está configurado" };
+  const file = formData.get("cover");
+  const invalid = validateLogo(file);
+  if (invalid) return { error: invalid };
+  let url: string;
+  try {
+    url = await storeCover(file as File, m.id);
+  } catch (e) {
+    console.error("upload capa", e);
+    return { error: "Não consegui salvar essa imagem. Tente de novo ou use outro arquivo." };
+  }
+  await db().update(merchants).set({ coverUrl: url }).where(eq(merchants.id, m.id));
+  after(() => deleteStoredLogo(m.coverUrl));
+  revalidatePath("/painel", "layout");
+  return { ok: true };
+}
+
+export async function removeCover() {
+  const m = await requireMerchant();
+  await db().update(merchants).set({ coverUrl: null }).where(eq(merchants.id, m.id));
+  after(() => deleteStoredLogo(m.coverUrl));
+  revalidatePath("/painel", "layout");
+  redirect("/painel/config?capa=removida#pagina");
+}
+
+const optionalText = (max: number) =>
+  z.string().trim().max(max, `Use no máximo ${max} caracteres`).transform((v) => v || null);
+
+const pageSchema = z.object({
+  pageTitle: optionalText(60),
+  pageDescription: optionalText(280),
+  rules: optionalText(1000),
+  instagram: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/\/.*$/, ""))
+    .refine((v) => v === "" || /^[A-Za-z0-9._]{1,30}$/.test(v), "Instagram inválido: use só o @ da loja")
+    .transform((v) => v || null),
+  whatsapp: z
+    .string()
+    .transform((v) => v.replace(/\D/g, ""))
+    .refine((v) => v === "" || (v.length >= 10 && v.length <= 13), "WhatsApp inválido: use DDD + número")
+    .transform((v) => v || null),
+  address: optionalText(160),
+  textColor: z.enum(["auto", "light", "dark"]),
+  logoStyle: z.enum(["circle", "plain", "large"]),
+  requirePhone: z.literal("on").optional().transform((v) => v === "on"),
+});
+
+export async function savePage(_: LogoState, formData: FormData): Promise<LogoState> {
+  const m = await requireMerchant();
+  const parsed = pageSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  await db().update(merchants).set(parsed.data).where(eq(merchants.id, m.id));
+  after(() => syncMerchant(m.id));
+  revalidatePath("/painel", "layout");
+  return { ok: true };
 }
 
 const locationSchema = z.object({
