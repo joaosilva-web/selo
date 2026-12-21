@@ -24,6 +24,7 @@ async function Join({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <main className={styles.page} style={{ "--brand": m.color } as React.CSSProperties}>
       <header className={styles.head}>
+        {m.logoUrl && <img src={m.logoUrl} alt="" className={styles.logo} />}
         <p className={styles.kicker}>Cartão fidelidade</p>
         <h1 className={styles.title}>{m.name}</h1>
         <p className={styles.lead}>

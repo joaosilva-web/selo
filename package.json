@@ -12,6 +12,7 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.4",
     "geist": "^1.10.0",
@@ -24,6 +25,7 @@
     "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

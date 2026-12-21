@@ -6,13 +6,15 @@ import { requireMerchant } from "@/lib/session";
 import { appleEnabled, googleEnabled } from "@/lib/env";
 import { addLocation, deleteLocation, saveSettings } from "@/app/actions/painel";
 import { LocateButton } from "./LocateButton";
+import { LogoForm } from "./LogoForm";
+import { blobEnabled } from "@/lib/logo";
 
 export const metadata = { title: "Configurações" };
 
-type SP = Promise<{ novo?: string; salvo?: string; erro?: string; unidade?: string }>;
+type SP = Promise<{ novo?: string; salvo?: string; erro?: string; unidade?: string; logo?: string }>;
 
 const errors: Record<string, string> = {
-  dados: "Confira os campos: a logo precisa ser um link https e a meta de selos fica entre 2 e 50.",
+  dados: "Confira os campos: a meta de selos fica entre 2 e 50.",
   local: "Confira o nome e as coordenadas da unidade.",
   limite: "As carteiras aceitam no máximo 10 unidades por cartão.",
 };
@@ -31,6 +33,7 @@ async function Config({ searchParams }: { searchParams: SP }) {
         </p>
       )}
       {sp.salvo && <p className="alert ok">Alterações salvas.</p>}
+      {sp.logo && <p className="alert ok">Logo removida.</p>}
       {sp.unidade && <p className="alert ok">Unidade {sp.unidade === "removida" ? "removida" : "adicionada"}.</p>}
       {sp.erro && <p className="alert err">{errors[sp.erro] ?? "Algo deu errado."}</p>}
 
@@ -55,12 +58,10 @@ async function Config({ searchParams }: { searchParams: SP }) {
             Prêmio
             <input name="rewardText" id="rewardText" defaultValue={m.rewardText} required maxLength={80} placeholder="Um café grátis" />
           </label>
-          <label>
-            Link da logo (PNG quadrado, https, opcional)
-            <input name="logoUrl" id="logoUrl" type="url" defaultValue={m.logoUrl ?? ""} placeholder="https://…/logo.png" />
-          </label>
           <button className="btn acc">Salvar</button>
         </form>
+
+        <LogoForm current={m.logoUrl} color={m.color} enabled={blobEnabled()} />
 
         <div className="card">
           <h3>Carteiras</h3>

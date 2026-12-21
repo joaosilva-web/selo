@@ -5,6 +5,7 @@ import type { Customer, Location, Merchant } from "@/db";
 import { appleAssets } from "./apple-assets";
 import { appUrl, pem } from "./env";
 import { shortCode } from "./google-wallet";
+import { appleImagesFromLogo } from "./logo";
 
 // Docs: https://developer.apple.com/documentation/walletpasses
 
@@ -21,9 +22,16 @@ function textColor(hex: string) {
 }
 
 export async function buildPass(c: Customer, m: Merchant, locs: Location[]) {
-  const buffers = Object.fromEntries(
+  let buffers: Record<string, Buffer> = Object.fromEntries(
     Object.entries(appleAssets).map(([name, b64]) => [name, Buffer.from(b64, "base64")]),
   );
+  if (m.logoUrl) {
+    try {
+      buffers = await appleImagesFromLogo(m.logoUrl);
+    } catch (e) {
+      console.warn("Logo da loja indisponível, usando a padrão", e);
+    }
+  }
   const base = appUrl();
   const fg = textColor(m.color);
 

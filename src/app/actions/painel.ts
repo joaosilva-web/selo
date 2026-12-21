@@ -8,6 +8,7 @@ import { z } from "zod";
 import { db, customers, events, locations, merchants } from "@/db";
 import { requireMerchant } from "@/lib/session";
 import { syncCustomer, syncMerchant } from "@/lib/wallet";
+import { blobEnabled, deleteStoredLogo, storeLogo, validateLogo } from "@/lib/logo";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -104,7 +105,6 @@ export async function redeemReward(customerId: string): Promise<CaixaResult> {
 const settingsSchema = z.object({
   name: z.string().trim().min(2).max(60),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  logoUrl: z.union([z.literal(""), z.string().url().startsWith("https://")]),
   stampsRequired: z.coerce.number().int().min(2).max(50),
   rewardText: z.string().trim().min(2).max(80),
 });
@@ -113,14 +113,45 @@ export async function saveSettings(formData: FormData) {
   const m = await requireMerchant();
   const parsed = settingsSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) redirect("/painel/config?erro=dados");
-  const { logoUrl, ...rest } = parsed.data;
-  await db()
-    .update(merchants)
-    .set({ ...rest, logoUrl: logoUrl || null })
-    .where(eq(merchants.id, m.id));
+  await db().update(merchants).set(parsed.data).where(eq(merchants.id, m.id));
   after(() => syncMerchant(m.id));
   revalidatePath("/painel", "layout");
   redirect("/painel/config?salvo=1");
+}
+
+export type LogoState = { error?: string; ok?: boolean } | undefined;
+
+export async function uploadLogo(_: LogoState, formData: FormData): Promise<LogoState> {
+  const m = await requireMerchant();
+  if (!blobEnabled()) return { error: "O armazenamento de imagens não está configurado" };
+  const file = formData.get("logo");
+  const invalid = validateLogo(file);
+  if (invalid) return { error: invalid };
+  let url: string;
+  try {
+    url = await storeLogo(file as File, m.id);
+  } catch (e) {
+    console.error("upload logo", e);
+    return { error: "Não consegui salvar essa imagem. Tente de novo ou use outro arquivo." };
+  }
+  await db().update(merchants).set({ logoUrl: url }).where(eq(merchants.id, m.id));
+  after(async () => {
+    await deleteStoredLogo(m.logoUrl);
+    await syncMerchant(m.id);
+  });
+  revalidatePath("/painel", "layout");
+  return { ok: true };
+}
+
+export async function removeLogo() {
+  const m = await requireMerchant();
+  await db().update(merchants).set({ logoUrl: null }).where(eq(merchants.id, m.id));
+  after(async () => {
+    await deleteStoredLogo(m.logoUrl);
+    await syncMerchant(m.id);
+  });
+  revalidatePath("/painel", "layout");
+  redirect("/painel/config?logo=removida");
 }
 
 const locationSchema = z.object({

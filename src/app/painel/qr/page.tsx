@@ -18,6 +18,7 @@ async function Poster() {
         <PrintButton />
       </div>
       <div className={styles.poster} style={{ background: m.color }}>
+        {m.logoUrl && <img src={m.logoUrl} alt="" className={styles.logo} />}
         <p className={styles.kicker}>Cartão fidelidade</p>
         <h2 className={styles.title}>{m.name}</h2>
         <div className={styles.qr} dangerouslySetInnerHTML={{ __html: svg }} />
